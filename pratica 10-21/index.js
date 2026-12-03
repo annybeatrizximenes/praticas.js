@@ -31,22 +31,39 @@ function exibirProdutos(produtos) {
 
   containerProdutos.replaceChildren();
 
+  if (produtos.length === 0) {
+  containerProdutos.textContent =
+    "Nenhum produto encontrado.";
+
+  return;
+}
+
   for (const produto of produtos) {
     const card = criarCardProduto(produto);
     containerProdutos.appendChild(card);
   }
 }
-
-  function filtrarProdutos() {
+function filtrarProdutos() {
   const categoria =
     document.getElementById("categoria").value;
 
-  const produtosFiltrados =
-    categoria === "all"
-      ? listaProdutos
-      : listaProdutos.filter(function (produto) {
-          return produto.category === categoria;
-        });
+  const textoPesquisa =
+    document.getElementById("pesquisa").value
+      .trim()
+      .toLowerCase();
+
+  const produtosFiltrados = listaProdutos.filter(
+    function (produto) {
+      const correspondeCategoria =
+        categoria === "all" ||
+        produto.category === categoria;
+
+      const correspondePesquisa =
+        produto.title.toLowerCase().includes(textoPesquisa);
+
+      return correspondeCategoria && correspondePesquisa;
+    }
+  );
 
   exibirProdutos(produtosFiltrados);
 }
@@ -112,6 +129,14 @@ const seletorCategoria =
 
 seletorCategoria.addEventListener(
   "change",
+  filtrarProdutos
+);
+
+const campoPesquisa =
+  document.getElementById("pesquisa");
+
+campoPesquisa.addEventListener(
+  "input",
   filtrarProdutos
 );
 
